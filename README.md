@@ -1,5 +1,7 @@
 # StageDataPact
 
+[![CI](https://github.com/llwwx/StageDataPact/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/StageDataPact/actions/workflows/ci.yml)
+
 > Guard an exact staged dataset inventory before commit.
 
 ![Actual verification receipt](assets/demo.svg)
