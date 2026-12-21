@@ -19,11 +19,11 @@ python -m pip install .
 ## Use
 
 From the repository root run `stagedatapact --prefix data --manifest data-index.json --write`, review and stage the generated manifest, then run `stagedatapact --prefix data --manifest data-index.json`.
-The pre-commit hook is declared in .pre-commit-hooks.yaml; after publishing, use repo URL and a pinned revision with hook id staged-data-pact. It always runs and does not receive filenames.
+A manifest is regenerated only on explicit request. Inspect its diff before staging it. The pre-commit hook is declared in .pre-commit-hooks.yaml; after publishing, use repo URL and a pinned revision with hook id staged-data-pact. It always runs and does not receive filenames.
 
 ## Scope and limits
 
-Git index only, not working-tree files. The manifest must be outside the data prefix. Rejects unmerged stages and non-regular modes inside the prefix. Uses Git blob identifiers, not independent SHA256 or external LFS payload integrity. --write updates only the explicitly named manifest.
+Git index only, not working-tree files. The manifest must be outside the data prefix. Rejects intent-to-add placeholders, unmerged or non-regular staged entries, and an invalid staged manifest. The prefix must name a directory. Manifest writes reject symlinks/reparse points and atomically replace the named file rather than modify aliases. Uses Git blob identifiers, not independent SHA256 or external LFS payload integrity. --write updates only the explicitly named manifest.
 
 ## Verification
 
