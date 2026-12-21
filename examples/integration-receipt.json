@@ -1,0 +1,7 @@
+{
+  "description": "Actual pre-commit pass / staged data mutation failure",
+  "details": {
+    "pass": "Verify staged data.......................................................Passed",
+    "failure": "Verify staged data.......................................................Failed\n- hook id: staged-data-pact\n- exit code: 1\n\nREVIEW: staged dataset or manifest differs 1"
+  }
+}

@@ -1,0 +1,6 @@
+- id: staged-data-pact
+  name: Verify staged data inventory
+  entry: stagedatapact
+  language: python
+  pass_filenames: false
+  always_run: true
