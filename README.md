@@ -1,90 +1,75 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="StageDataPact · Dataset integrity  /  Git index" width="960">
+</p>
+
 <h1 align="center">StageDataPact</h1>
 
-<p align="center"><strong>Verify the dataset that Git will actually commit.</strong></p>
+<p align="center"><strong>Does the manifest describe the next commit?</strong></p>
 
-<p align="center">
-  <a href="https://github.com/llwwx/StageDataPact/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/llwwx/StageDataPact/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB">
-  <a href="LICENSE"><img alt="License: 0BSD" src="https://img.shields.io/badge/License-0BSD-27A07D"></a>
-</p>
+<p align="center"><img src="assets/badges.svg" alt="Python 3.11+ · Dependencies 0 · Version 0.1.0 · Ruff 0.17.8 · License 0BSD" width="629"></p>
 
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="examples/">Examples</a> · <a href="tests/">Tests</a></p>
 
-<p align="center"><img src="assets/demo.svg" alt="Actual local verification results" width="850"></p>
-
-## Install
-
-Requires Python 3.11+. Install from source:
-
-```bash
-git clone https://github.com/llwwx/StageDataPact.git
-cd StageDataPact
-python -m pip install .
-```
+[Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
 
 ## Why StageDataPact?
 
-A dataset manifest checked against the **working tree** can pass while the actual Git index contains different data. StageDataPact compares the inventory against exactly the staged paths, Git blob IDs and file modes. Regenerating the manifest is explicit; checking it never regenerates it.
+Stage one data file and its manifest. Edit the file on disk and verification still passes. Stage the changed bytes and the same command exits `1` because the saved blob ID no longer matches.
 
-| Capability | What you get |
-| --- | --- |
-| Staged inventory | Detect staged additions, removals and changed content |
-| Explicit approval | Review and stage the generated manifest separately |
-| Strict inputs | Reject nonregular/unmerged entries, intent-to-add placeholders and invalid staged manifests |
-| Commit gate | A pre-commit hook with no Python runtime dependencies beyond the standard library |
+- A dataset file changes after the manifest is reviewed.
+- A staged deletion leaves a stale inventory entry.
+- A file marked for future addition appears in the index without its intended bytes.
+
+![Only staged changes affect verification](assets/concept.svg)
 
 ## Quick start
 
-Try it in a new, disposable Git repository, not a real dataset first. The commands use a POSIX shell (Git Bash works on Windows):
+From the repository root, use Python 3.11+ · standard library only.
+
+Git is required. Use a fresh `sample-repo`. The second verification intentionally exits `1`. It leaves the staged manifest unchanged for review.
 
 ```bash
-mkdir staged-demo
-cd staged-demo
-git init
+python -m pip install .
+git init -q sample-repo
+cd sample-repo
 mkdir data
-printf 'sample\n' > data/a.txt
+python -c "from pathlib import Path; Path('data/a.txt').write_bytes(b'one')"
 git add data
 stagedatapact --write
 git add data-index.json
 stagedatapact
-```
-
-Expected output on the fresh fixture:
-
-```text
-wrote staged inventory 1
-PASS 1
-```
-
-Now stage a data change without updating the manifest:
-
-```bash
-printf 'changed\n' > data/a.txt
-git add data/a.txt
+python -c "from pathlib import Path; Path('data/a.txt').write_bytes(b'two')"
+git add data
 stagedatapact
+cd ..
 ```
 
-```text
-REVIEW: staged dataset or manifest differs 1
+![Recorded CLI output and exit codes for StageDataPact](assets/demo.svg)
+
+See the [integration receipt](examples/integration-receipt.json) for the original example.
+
+## Integration
+
+Read the merged Git index entries under the chosen prefix. Reject partial intent-to-add entries, unresolved stages and nonregular modes. Sort by repository-relative path. Verification compares this inventory with the staged manifest. `--write` updates the working-tree manifest only. Review and stage it separately.
+
+```python
+from stagedatapact import collect
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    subprocess.run(["git", "init", "-q", tmp], check=True)
+    (root / "data").mkdir()
+    (root / "data/a.txt").write_bytes(b"one")
+    subprocess.run(["git", "-C", tmp, "add", "data"], check=True)
+    assert collect(root, "data")["files"][0]["path"] == "data/a.txt"
 ```
-
-The check exits 1. Review the intended update, regenerate the manifest with `--write`, inspect and stage it, then check again.
-
-## Use in an existing repository
-
-```bash
-git add datasets/train
-stagedatapact --prefix datasets/train --manifest train-index.json --write
-git add train-index.json
-git diff --cached -- train-index.json
-stagedatapact --prefix datasets/train --manifest train-index.json
-```
-
-The JSON manifest stores a version, repository-relative prefix, and sorted `files` entries with `path`, `blob`, and `mode`. Paths must be relative POSIX paths (use forward slashes, including on Windows); the prefix must name a directory and the manifest must be outside that directory. Use your normal Git review flow to approve the manifest.
 
 ### pre-commit
 
-Install [pre-commit](https://pre-commit.com/), then add this hook to your repository's `.pre-commit-config.yaml`:
+The [hook](.pre-commit-hooks.yaml) always runs and receives no filenames. Merge the following into your pre-commit configuration or use the [local example](examples/pre-commit-config.yaml). Review the pinned revision when upgrading.
 
 ```yaml
 repos:
@@ -95,35 +80,76 @@ repos:
         args: [--prefix, data, --manifest, data-index.json]
 ```
 
-```bash
-pre-commit install
-pre-commit run staged-data-pact --all-files
+Run `pre-commit install` followed by `pre-commit run staged-data-pact --all-files`. Direct invocation from the project checkout is `python stagedatapact.py --help`.
+
+After installation, add this step to your workflow.
+
+```yaml
+- name: Check the committed dataset inventory
+  run: stagedatapact --prefix data --manifest data-index.json
 ```
 
-The revision shown is a reviewed commit containing the hook. Pin revisions intentionally when upgrading. For an already installed local executable, see the [local hook example](examples/pre-commit-config.yaml). The hook always runs, receives no filenames and checks the Git index.
+## Data contract
 
-## Exit codes
+| Field | Contract |
+|---|---|
+| `version, prefix` | Integer version 1 and a repository-relative directory using forward slashes. |
+| `files` | Sorted list containing `path`, Git `blob` ID and `mode` (`100644` or `100755`). |
+| `manifest` | A regular merged index entry outside the data prefix. Duplicate JSON keys are invalid. |
+| `verify` | Return a match flag, computed inventory and parsed staged manifest. |
+
+```json
+{
+  "version": 1,
+  "prefix": "data",
+  "files": [
+    {
+      "path": "data/a.txt",
+      "blob": "43dd47ea691c90a5fa7827892c70241913351963",
+      "mode": "100644"
+    }
+  ]
+}
+```
+
+## CLI reference
+
+| Argument | Behavior |
+|---|---|
+| `--prefix DIR` | Data directory, default `data`. |
+| `--manifest FILE` | Manifest path, default `data-index.json`. |
+| `--write` | Atomically replace the named working-tree manifest. Review it before staging. |
+| `--version` | Show the release version. |
+| `-h, --help` | List options and usage. |
 
 | Exit | Meaning |
-| --- | --- |
-| 0 | Manifest matches the staged inventory, or explicit write succeeded |
-| 1 | Valid manifest differs from staged data |
-| 2 | Invalid input or Git/filesystem error |
+|---|---|
+| `0` | Manifest matches or an explicit write succeeded. |
+| `1` | Staged manifest differs from the current index. |
+| `2` | Invalid path, manifest or Git state. |
 
-## Boundaries
+## Scope and limits
 
-StageDataPact tracks Git metadata, not independent SHA-256 checksums or external Git LFS payload integrity. Unstaged changes are intentionally ignored. Manifest writes reject symlink/reparse-point paths and replace the named file atomically; use a trusted repository and stable filesystem. The tool does not validate the scientific quality or labels of a dataset.
-
-See the [actual local pre-commit receipt](examples/integration-receipt.json) (passing fixture and staged-mutation failure).
+Git blob IDs describe staged files, including any LFS pointer files. External LFS payloads, unstaged content and dataset quality require separate checks. Manifest replacement rejects symlinks and reparse points. Use a trusted, stable filesystem.
 
 ## Development and verification
 
+Use a fresh environment and a clean `dist/` directory. [CI](.github/workflows/ci.yml) covers Python 3.11 and 3.12 on Linux, Windows and macOS.
+
 ```bash
-python -m unittest discover -s tests -v
-python -m pip install build
+python -m pip install build "ruff==0.17.8"
+ruff check .
+ruff format --check .
 python -m build
+python -m pip install dist/*.whl
+python -m unittest discover -s tests -v
+python tools/check_release.py
 ```
 
-[GitHub Actions](https://github.com/llwwx/StageDataPact/actions/workflows/ci.yml) checks builds and tests on Linux, Windows, and macOS. See [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md), and the [0BSD license](LICENSE).
+The wheel wildcard above uses Bash. In PowerShell pass the full path to the built wheel.
 
-Issues with reproducible counterexamples are welcome; please do not share private datasets, keys, or sensitive artifacts.
+[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [GitHub Actions](https://github.com/llwwx/StageDataPact/actions/workflows/ci.yml)
+
+## License
+
+[0BSD](LICENSE)

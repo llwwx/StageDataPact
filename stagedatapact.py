@@ -12,6 +12,8 @@ def git(root, *args):
 
 
 def rel(value):
+    if not isinstance(value, str):
+        raise ValueError("string path required")
     p = PurePosixPath(value)
     if (
         p.is_absolute()
@@ -78,6 +80,11 @@ def _unique_object(pairs):
     return result
 
 
+def _reject_float(value):
+    # The version is an integer and all inventory values are strings.
+    raise ValueError("unexpected floating point number: " + value)
+
+
 def verify(root, prefix, manifest):
     manifest = rel(manifest)
     expected = collect(root, prefix)
@@ -86,7 +93,12 @@ def verify(root, prefix, manifest):
     matches = [(mode, stage) for path, mode, _, stage in entries(root) if path == manifest]
     if matches not in ([("100644", "0")], [("100755", "0")]):
         raise ValueError("manifest must be a regular, merged staged file")
-    actual = json.loads(git(root, "show", ":" + manifest), object_pairs_hook=_unique_object)
+    actual = json.loads(
+        git(root, "show", ":" + manifest),
+        object_pairs_hook=_unique_object,
+        parse_float=_reject_float,
+        parse_constant=_reject_float,
+    )
     if not isinstance(actual, dict) or type(actual.get("version")) is not int:
         raise ValueError("invalid manifest version")
     return expected == actual, expected, actual
@@ -94,6 +106,7 @@ def verify(root, prefix, manifest):
 
 def write_manifest(root, manifest, obj):
     """Write only the named manifest; replace rather than follow filesystem aliases."""
+    manifest = rel(manifest)
     if manifest == obj["prefix"] or manifest.startswith(obj["prefix"] + "/"):
         raise ValueError("manifest inside prefix")
     dest = root
@@ -133,7 +146,10 @@ def write_manifest(root, manifest, obj):
 
 
 def main(argv=None):
-    a = argparse.ArgumentParser()
+    a = argparse.ArgumentParser(
+        description="Guard an exact staged dataset inventory before commit."
+    )
+    a.add_argument("--version", action="version", version="stagedatapact 0.1.0")
     a.add_argument("--prefix", default="data")
     a.add_argument("--manifest", default="data-index.json")
     a.add_argument("--write", action="store_true")
@@ -151,7 +167,7 @@ def main(argv=None):
             "PASS" if ok else "REVIEW: staged dataset or manifest differs", len(expected["files"])
         )
         return 0 if ok else 1
-    except (ValueError, OSError, subprocess.CalledProcessError) as e:
+    except (ValueError, OSError, RecursionError, subprocess.CalledProcessError) as e:
         print("input error:", e)
         return 2
 

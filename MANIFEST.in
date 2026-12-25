@@ -3,3 +3,5 @@ recursive-include assets *
 recursive-include tests *.py
 include .pre-commit-hooks.yaml
 recursive-include examples *
+recursive-include tools *.py
+global-exclude *.pyc

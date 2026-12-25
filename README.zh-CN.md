@@ -1,90 +1,75 @@
+<p align="center">
+  <img src="assets/banner.zh-CN.svg" alt="StageDataPact · 数据清单  /  Git 暂存区" width="960">
+</p>
+
 <h1 align="center">StageDataPact</h1>
 
-<p align="center"><strong>让 Git 真正提交的数据与清单保持一致。</strong></p>
+<p align="center"><strong>清单与下一次提交的内容一致吗？</strong></p>
 
-<p align="center">
-  <a href="https://github.com/llwwx/StageDataPact/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/llwwx/StageDataPact/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB">
-  <a href="LICENSE"><img alt="License: 0BSD" src="https://img.shields.io/badge/License-0BSD-27A07D"></a>
-</p>
+<p align="center"><img src="assets/badges.zh-CN.svg" alt="Python 3.11+ · 运行依赖 0 · 版本 0.1.0 · Ruff 0.17.8 · 许可 0BSD" width="537"></p>
 
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="examples/">示例</a> · <a href="tests/">测试</a></p>
 
-<p align="center"><img src="assets/demo.svg" alt="真实本地验证结果" width="850"></p>
+[快速开始](#快速开始) · [集成方式](#集成方式) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [适用范围与限制](#适用范围与限制) · [开发与验证](#开发与验证)
 
-## 安装
+## 为什么使用 StageDataPact
 
-需要 Python 3.11+；从源码安装：
+先暂存一份数据文件和清单。只在工作区修改文件时，校验仍然通过。把改动也暂存后，清单中的对象 ID 就会失效，同一命令以 `1` 退出。
+
+- 清单审阅后，数据文件又发生了变化。
+- 已暂存删除操作，旧清单却还保留该文件。
+- 文件只有稍后添加的标记，实际内容尚未暂存。
+
+![只有暂存的修改影响校验结果](assets/concept.zh-CN.svg)
+
+## 快速开始
+
+在仓库根目录运行，使用 Python 3.11+ · 仅需标准库。
+
+需要 Git。请使用新建的 `sample-repo`。第二次验证预期退出 `1`，暂存清单保留原样，供检查差异。
 
 ```bash
-git clone https://github.com/llwwx/StageDataPact.git
-cd StageDataPact
 python -m pip install .
-```
-
-## 为什么需要 StageDataPact？
-
-如果数据清单依据工作区生成，Git 暂存区却包含不同内容，即使清单检查通过，实际提交的数据仍可能不一致。StageDataPact 直接读取 **Git 暂存区** 的路径、blob 标识和文件模式；只在明确要求时生成清单，核验不会自动更新清单。
-
-| 能力 | 作用 |
-| --- | --- |
-| 暂存区清单 | 发现已暂存数据的新增、删除与内容变化 |
-| 显式更新 | 生成清单后单独审查、暂存，避免无意认可变化 |
-| 严格输入检查 | 拒绝冲突项、非普通文件、intent-to-add 占位项与无效清单 |
-| 提交前检查 | 提供 pre-commit 钩子，不依赖额外 Python 运行库 |
-
-## 快速体验
-
-先在新的临时 Git 仓库中运行。以下采用 POSIX Shell，Windows 可使用 Git Bash：
-
-```bash
-mkdir staged-demo
-cd staged-demo
-git init
+git init -q sample-repo
+cd sample-repo
 mkdir data
-printf 'sample\n' > data/a.txt
+python -c "from pathlib import Path; Path('data/a.txt').write_bytes(b'one')"
 git add data
 stagedatapact --write
 git add data-index.json
 stagedatapact
-```
-
-实际样例输出：
-
-```text
-wrote staged inventory 1
-PASS 1
-```
-
-再修改数据并暂存，但不更新清单：
-
-```bash
-printf 'changed\n' > data/a.txt
-git add data/a.txt
+python -c "from pathlib import Path; Path('data/a.txt').write_bytes(b'two')"
+git add data
 stagedatapact
+cd ..
 ```
 
-```text
-REVIEW: staged dataset or manifest differs 1
+![实测命令行输出与退出码 · StageDataPact](assets/demo.zh-CN.svg)
+
+原始示例见[集成记录](examples/integration-receipt.json)。
+
+## 集成方式
+
+读取指定前缀下的 Git 暂存条目，拒绝意向添加、未解决冲突和非常规文件，按仓库相对路径排序。校验时与暂存清单比较。`--write` 仅写工作区清单，之后需要单独审阅并暂存。
+
+```python
+from stagedatapact import collect
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    subprocess.run(["git", "init", "-q", tmp], check=True)
+    (root / "data").mkdir()
+    (root / "data/a.txt").write_bytes(b"one")
+    subprocess.run(["git", "-C", tmp, "add", "data"], check=True)
+    assert collect(root, "data")["files"][0]["path"] == "data/a.txt"
 ```
 
-程序退出码为 1。确认变更是否符合预期后，使用 `--write` 重新生成清单、审查并暂存，然后复核。
+### pre-commit
 
-## 接入实际项目
-
-```bash
-git add datasets/train
-stagedatapact --prefix datasets/train --manifest train-index.json --write
-git add train-index.json
-git diff --cached -- train-index.json
-stagedatapact --prefix datasets/train --manifest train-index.json
-```
-
-清单采用 JSON，包括版本、仓库相对目录，以及按路径排序的 `files` 条目；每项记录 `path`、`blob`、`mode`。使用相对 POSIX 路径，即使在 Windows 也使用正斜杠。数据前缀应为目录，清单必须存放在该目录之外。
-
-### pre-commit 集成
-
-安装 [pre-commit](https://pre-commit.com/) 后，在项目的 `.pre-commit-config.yaml` 中配置：
+[钩子](.pre-commit-hooks.yaml) 始终运行，不接收文件名。将下述配置合入 pre-commit 配置，或参考[本地示例](examples/pre-commit-config.yaml)。升级时请复查所固定的提交。
 
 ```yaml
 repos:
@@ -95,35 +80,76 @@ repos:
         args: [--prefix, data, --manifest, data-index.json]
 ```
 
-```bash
-pre-commit install
-pre-commit run staged-data-pact --all-files
+执行 `pre-commit install` 后运行 `pre-commit run staged-data-pact --all-files`。从源码仓库直接运行可用 `python stagedatapact.py --help`。
+
+安装完成后，可在工作流中加入这一步。
+
+```yaml
+- name: Check the committed dataset inventory
+  run: stagedatapact --prefix data --manifest data-index.json
 ```
 
-上面的 revision 固定到包含钩子的已核验提交，后续升级时显式更新。如果使用本机已安装的程序，参见[本地钩子配置示例](examples/pre-commit-config.yaml)。钩子总是运行、不接收文件名参数，直接核对暂存区。
+## 输入与输出
 
-## 退出码
+| 字段 | 约束与含义 |
+|---|---|
+| `version, prefix` | 整数版本 1 与使用正斜杠的仓库相对目录。 |
+| `files` | 按路径排序的列表，包含 `path`、Git 对象 ID `blob` 和 `mode`（`100644` 或 `100755`）。 |
+| `manifest` | 必须是数据前缀之外的常规已合并暂存条目。不允许重复 JSON 键。 |
+| `verify` | 返回是否匹配、重算清单以及解析后的暂存清单。 |
+
+```json
+{
+  "version": 1,
+  "prefix": "data",
+  "files": [
+    {
+      "path": "data/a.txt",
+      "blob": "43dd47ea691c90a5fa7827892c70241913351963",
+      "mode": "100644"
+    }
+  ]
+}
+```
+
+## 命令行参考
+
+| 参数 | 作用 |
+|---|---|
+| `--prefix DIR` | 数据目录，默认 `data`。 |
+| `--manifest FILE` | 清单路径，默认 `data-index.json`。 |
+| `--write` | 原子替换指定工作区清单，暂存前请审阅。 |
+| `--version` | 显示版本号。 |
+| `-h, --help` | 查看参数和用法。 |
 
 | 退出码 | 含义 |
-| --- | --- |
-| 0 | 暂存区与清单一致，或显式生成成功 |
-| 1 | 清单合法但与暂存数据不一致 |
-| 2 | 输入错误、Git 错误或文件系统错误 |
+|---|---|
+| `0` | 清单吻合或写入成功。 |
+| `1` | 暂存清单与当前索引不同。 |
+| `2` | 路径、清单或 Git 状态无效。 |
 
-## 适用边界
+## 适用范围与限制
 
-工具记录 Git blob 标识，不是独立 SHA-256 校验，也不验证 Git LFS 的外部实际载荷；工作区未暂存的修改会被有意忽略。清单写入拒绝符号链接和重解析点，并原子替换目标文件。应在可信仓库及稳定文件系统中使用。工具不判断科研数据质量或标签正确性。
-
-[真实 pre-commit 验证记录](examples/integration-receipt.json)包含清单一致通过和暂存数据变化后拒绝两个示例。
+Git 对象 ID 描述暂存文件，也可能只是 LFS 指针。外部 LFS 载荷、未暂存内容与数据质量需另行检查。替换清单时拒绝符号链接和重解析点。请使用可信且稳定的文件系统。
 
 ## 开发与验证
 
+请在独立环境中运行，并确保 `dist/` 为空。[CI](.github/workflows/ci.yml) 覆盖 Linux、Windows 和 macOS 上的 Python 3.11、3.12。
+
 ```bash
-python -m unittest discover -s tests -v
-python -m pip install build
+python -m pip install build "ruff==0.17.8"
+ruff check .
+ruff format --check .
 python -m build
+python -m pip install dist/*.whl
+python -m unittest discover -s tests -v
+python tools/check_release.py
 ```
 
-[GitHub Actions](https://github.com/llwwx/StageDataPact/actions/workflows/ci.yml) 验证 Linux、Windows、macOS 上的构建与测试。查看[贡献指南](CONTRIBUTING.md)、[更新记录](CHANGELOG.md)及[开源许可证](LICENSE)。
+上面的 wheel 通配符适用于 Bash。在 PowerShell 中请填写生成的 wheel 文件完整路径。
 
-欢迎提交可独立复现的缺陷与最小测试样例；请勿附带私有数据、密钥或敏感工件。
+[贡献说明](CONTRIBUTING.md) · [变更记录](CHANGELOG.md) · [GitHub Actions](https://github.com/llwwx/StageDataPact/actions/workflows/ci.yml)
+
+## 许可证
+
+[0BSD](LICENSE)
