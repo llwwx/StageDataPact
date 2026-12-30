@@ -1,18 +1,14 @@
-<p align="center">
-  <img src="assets/banner.zh-CN.svg" alt="StageDataPact · 数据清单  /  Git 暂存区" width="960">
-</p>
-
 <h1 align="center">StageDataPact</h1>
 
-<p align="center"><strong>清单与下一次提交的内容一致吗？</strong></p>
+<p align="center"><strong>核对生成清单之后又暂存了哪些数据变化。</strong></p>
 
-<p align="center"><img src="assets/badges.zh-CN.svg" alt="Python 3.11+ · 运行依赖 0 · 版本 0.1.0 · Ruff 0.17.8 · 许可 0BSD" width="537"></p>
+<p align="center"><img src="assets/banner.zh-CN.svg" alt="data/a.txt 前后都是三个字节，内容从 one 变成 two。" width="960"></p>
 
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="examples/">示例</a> · <a href="tests/">测试</a></p>
 
-[快速开始](#快速开始) · [集成方式](#集成方式) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [适用范围与限制](#适用范围与限制) · [开发与验证](#开发与验证)
+<p align="center"><img src="assets/badges.zh-CN.svg" alt="Python 3.11+ · 运行依赖 0 · 版本 0.1.0 · Ruff 0.17.8 · 许可 0BSD" width="531"></p>
 
-**一分钟 Git 示例** · 文件在清单暂存后由 `one` 变成 `two`。[演示脚本](examples/review.py) 会在临时仓库中运行 `--diff`。
+**一分钟 Git 示例** · [演示脚本](examples/review.py) 在临时仓库中先暂存内容 `one` 对应的清单，再把同一路径的 `two` 暂存。运行后查看 `--diff` 指出的变化字段。
 
 ```bash
 python examples/review.py
@@ -24,6 +20,8 @@ data/a.txt changed in the index: blob
 
 示例已处理预期的退出码 `1`。在自己的项目中执行 `stagedatapact --diff`，即可只读检查暂存区。尚未暂存的编辑不会参与比较。
 
+[快速开始](#快速开始) · [集成方式](#集成方式) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [适用范围与限制](#适用范围与限制) · [开发与验证](#开发与验证)
+
 ## 为什么使用 StageDataPact
 
 先暂存一份数据文件和清单。只在工作区修改文件时，校验仍然通过。把改动也暂存后，清单中的对象 ID 就会失效，同一命令以 `1` 退出。
@@ -32,7 +30,7 @@ data/a.txt changed in the index: blob
 - 已暂存删除操作，旧清单却还保留该文件。
 - 文件只有稍后添加的标记，实际内容尚未暂存。
 
-![只有暂存的修改影响校验结果](assets/concept.zh-CN.svg)
+![只在磁盘上修改时核验通过，暂存新内容后与清单不符。](assets/concept.zh-CN.svg)
 
 ## 快速开始
 
@@ -56,7 +54,7 @@ stagedatapact
 cd ..
 ```
 
-![实测命令行输出与退出码 · StageDataPact](assets/demo.zh-CN.svg)
+![普通命令先返回 0 再返回 1，示例处理预期差异并指出 blob 已变化。](assets/demo.zh-CN.svg)
 
 原始示例见[集成记录](examples/integration-receipt.json)。
 

@@ -1,18 +1,14 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="StageDataPact · Dataset integrity  /  Git index" width="960">
-</p>
-
 <h1 align="center">StageDataPact</h1>
 
-<p align="center"><strong>Does the manifest describe the next commit?</strong></p>
+<p align="center"><strong>Catch data changes that landed in Git after you recorded the inventory.</strong></p>
 
-<p align="center"><img src="assets/badges.svg" alt="Python 3.11+ · Dependencies 0 · Version 0.1.0 · Ruff 0.17.8 · License 0BSD" width="629"></p>
+<p align="center"><img src="assets/banner.svg" alt="Three bytes become three different bytes at the same path." width="960"></p>
 
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="examples/">Examples</a> · <a href="tests/">Tests</a></p>
 
-[Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
+<p align="center"><img src="assets/badges.svg" alt="Python 3.11+ · Dependencies 0 · Version 0.1.0 · Ruff 0.17.8 · License 0BSD" width="635"></p>
 
-**One-minute Git example** · Reproduce a file changing from `one` to `two` after its inventory was staged. The [example](examples/review.py) creates a temporary repository and runs `--diff`.
+**One-minute Git example** · The [example](examples/review.py) stages an inventory for `one` and then stages `two` at the same path. Run it to see which field `--diff` reports in a temporary repository.
 
 ```bash
 python examples/review.py
@@ -24,6 +20,8 @@ data/a.txt changed in the index: blob
 
 The example handles the expected exit `1`. In your project, run `stagedatapact --diff` to review the index without changing the manifest. Unstaged edits stay outside this comparison.
 
+[Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
+
 ## Why StageDataPact?
 
 Stage one data file and its manifest. Edit the file on disk and verification still passes. Stage the changed bytes and the same command exits `1` because the saved blob ID no longer matches.
@@ -32,7 +30,7 @@ Stage one data file and its manifest. Edit the file on disk and verification sti
 - A staged deletion leaves a stale inventory entry.
 - A file marked for future addition appears in the index without its intended bytes.
 
-![Only staged changes affect verification](assets/concept.svg)
+![An unstaged edit still passes. Staging the changed file makes the inventory stale.](assets/concept.svg)
 
 ## Quick start
 
@@ -56,7 +54,7 @@ stagedatapact
 cd ..
 ```
 
-![Recorded CLI output and exit codes for StageDataPact](assets/demo.svg)
+![The plain command returns 0 then 1. The example handles the difference and identifies the blob.](assets/demo.svg)
 
 See the [integration receipt](examples/integration-receipt.json) for the original example.
 

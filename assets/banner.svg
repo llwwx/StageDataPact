@@ -1,30 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" aria-labelledby="title desc">
-<title id="title">StageDataPact · Dataset integrity  /  Git index</title>
-<desc id="desc">Does the manifest describe the next commit?</desc>
-<defs><linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101e35"/><stop offset="1" stop-color="#080f1e"/></linearGradient><radialGradient id="a"><stop stop-color="#e8c982" stop-opacity=".11"/><stop offset="1" stop-color="#e8c982" stop-opacity="0"/></radialGradient></defs>
-<rect x="0" y="0" width="960" height="280" rx="18" fill="url(#base)" stroke="none"/>
-<rect x="330" y="0" width="630" height="280" rx="18" fill="url(#a)" stroke="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="288" viewBox="0 0 960 288" role="img" aria-labelledby="title desc">
+<title id="title">The filename stayed the same while the staged blob changed</title>
+<desc id="desc">The filename stayed the same while the staged blob changed</desc>
+<defs>
+</defs>
 <g xml:space="preserve">
-<g transform="translate(43 39)">
-<path d="M4 3v14m0-5h8l5-5V3M0 3h8M0 17h8" fill="none" stroke="#e8c982" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="79" y="56" text-anchor="start" fill="#e8c982" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="15" font-weight="680">DATASET INTEGRITY  /  GIT INDEX</text>
-<text x="40" y="126" text-anchor="start" fill="#edf6ff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="48" font-weight="750">StageDataPact</text>
-<text x="42" y="166" text-anchor="start" fill="#adc0d5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="20" font-weight="500">Does the manifest describe the next commit?</text>
-<rect x="42" y="207" width="120" height="32" rx="8" fill="#152843" stroke="#28425e"/>
-<text x="102.0" y="228" text-anchor="middle" fill="#edf6ff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="14" font-weight="600">Staged blobs</text>
-<rect x="172" y="207" width="107" height="32" rx="8" fill="#152843" stroke="#28425e"/>
-<text x="225.5" y="228" text-anchor="middle" fill="#edf6ff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="14" font-weight="600">File modes</text>
-<rect x="289" y="207" width="109" height="32" rx="8" fill="#152843" stroke="#28425e"/>
-<text x="343.5" y="228" text-anchor="middle" fill="#edf6ff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="14" font-weight="600">pre-commit</text>
-<rect x="553" y="27" width="380" height="226" rx="13" fill="#112239" stroke="#28425e"/>
-<circle cx="581" cy="57" r="5" fill="#e8c982"/>
-<text x="597" y="63" text-anchor="start" fill="#edf6ff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="17" font-weight="620">Staged inventory</text>
-<path d="M578 81h330" fill="none" stroke="#28425e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="578" y="145" text-anchor="start" fill="#e8c982" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="51" font-weight="700">1</text>
-<text x="580" y="175" text-anchor="start" fill="#adc0d5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="17" font-weight="500">tracked data file</text>
-<path d="M578 193h330" fill="none" stroke="#28425e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="580" y="229" text-anchor="start" fill="#edf6ff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="15" font-weight="500">data/a.txt</text>
-<text x="908" y="229" text-anchor="end" fill="#edf6ff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-size="15" font-weight="500">mode 100644</text>
+<rect x="0" y="0" width="960" height="288" rx="0" fill="#111613"/>
+<text x="35" y="43" font-size="18" fill="#67e8ae" font-weight="650" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">data/a.txt</text>
+<text x="32" y="116" font-size="44" fill="#edf4f2" font-weight="650" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start" letter-spacing="-1">Same path.</text>
+<text x="32" y="168" font-size="44" fill="#edf4f2" font-weight="650" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start" letter-spacing="-1">Different bytes.</text>
+<text x="35" y="239" font-size="18" fill="#acb9b1" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">stagedatapact --diff</text>
+<rect x="433" y="29" width="497" height="228" rx="9" fill="#1d2922" stroke="#354239" stroke-width="1.3"/>
+<text x="457" y="66" font-size="18" fill="#edf4f2" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">data-index.json</text>
+<rect x="774" y="46" width="131" height="28" rx="6" fill="#111613"/>
+<text x="839.5" y="65.1" font-size="15" fill="#acb9b1" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">3 bytes</text>
+<line x1="434" y1="89" x2="929" y2="89" stroke="#354239" stroke-width="1"/>
+<text x="457" y="141" font-size="18" fill="#edf4f2" font-weight="600" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Recorded</text>
+<rect x="651" y="109" width="52" height="51" rx="6" fill="#1f382c" stroke="#459470" stroke-width="1.3"/>
+<text x="677" y="144" font-size="29" fill="#67e8ae" font-weight="650" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">o</text>
+<rect x="713" y="109" width="52" height="51" rx="6" fill="#1f382c" stroke="#459470" stroke-width="1.3"/>
+<text x="739" y="144" font-size="29" fill="#67e8ae" font-weight="650" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">n</text>
+<rect x="775" y="109" width="52" height="51" rx="6" fill="#1f382c" stroke="#459470" stroke-width="1.3"/>
+<text x="801" y="144" font-size="29" fill="#67e8ae" font-weight="650" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">e</text>
+<text x="898" y="141" font-size="17" fill="#67e8ae" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">01</text>
+<text x="457" y="213" font-size="18" fill="#edf4f2" font-weight="600" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Staged now</text>
+<rect x="651" y="181" width="52" height="51" rx="6" fill="#373124" stroke="#a07c54" stroke-width="1.3"/>
+<text x="677" y="216" font-size="29" fill="#ffc080" font-weight="650" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">t</text>
+<rect x="713" y="181" width="52" height="51" rx="6" fill="#373124" stroke="#a07c54" stroke-width="1.3"/>
+<text x="739" y="216" font-size="29" fill="#ffc080" font-weight="650" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">w</text>
+<rect x="775" y="181" width="52" height="51" rx="6" fill="#373124" stroke="#a07c54" stroke-width="1.3"/>
+<text x="801" y="216" font-size="29" fill="#ffc080" font-weight="650" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">o</text>
+<text x="898" y="213" font-size="17" fill="#ffc080" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">02</text>
 </g>
 </svg>
