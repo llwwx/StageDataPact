@@ -12,6 +12,18 @@
 
 [快速开始](#快速开始) · [集成方式](#集成方式) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [适用范围与限制](#适用范围与限制) · [开发与验证](#开发与验证)
 
+**一分钟 Git 示例** · 文件在清单暂存后由 `one` 变成 `two`。[演示脚本](examples/review.py) 会在临时仓库中运行 `--diff`。
+
+```bash
+python examples/review.py
+```
+
+```text
+data/a.txt changed in the index: blob
+```
+
+示例已处理预期的退出码 `1`。在自己的项目中执行 `stagedatapact --diff`，即可只读检查暂存区。尚未暂存的编辑不会参与比较。
+
 ## 为什么使用 StageDataPact
 
 先暂存一份数据文件和清单。只在工作区修改文件时，校验仍然通过。把改动也暂存后，清单中的对象 ID 就会失效，同一命令以 `1` 退出。
@@ -89,6 +101,12 @@ repos:
   run: stagedatapact --prefix data --manifest data-index.json
 ```
 
+### 复核失败原因
+
+`--diff` 以暂存清单为基准，对当前索引输出 JSON。`added` 与 `removed` 列出增删路径。`modified` 会列明 `blob`、`mode` 或两者，因此相同内容的文件发生权限变更也能被发现。`manifest_fields` 标出元数据和文件排序变化。重命名会显示为删除与新增。
+
+Python 中可先调用 `ok, expected, actual = verify(root, "data", "data-index.json")`，再调用 `diff_inventory(expected, actual)`。详细比较会拒绝重复路径、前缀外条目、无效模式与格式错误的 Git 对象 ID。
+
 ## 输入与输出
 
 | 字段 | 约束与含义 |
@@ -118,6 +136,7 @@ repos:
 |---|---|
 | `--prefix DIR` | 数据目录，默认 `data`。 |
 | `--manifest FILE` | 清单路径，默认 `data-index.json`。 |
+| `--diff` | 用 JSON 解释差异，与 `--write` 互斥。 |
 | `--write` | 原子替换指定工作区清单，暂存前请审阅。 |
 | `--version` | 显示版本号。 |
 | `-h, --help` | 查看参数和用法。 |

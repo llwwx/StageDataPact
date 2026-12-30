@@ -12,6 +12,18 @@
 
 [Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
 
+**One-minute Git example** · Reproduce a file changing from `one` to `two` after its inventory was staged. The [example](examples/review.py) creates a temporary repository and runs `--diff`.
+
+```bash
+python examples/review.py
+```
+
+```text
+data/a.txt changed in the index: blob
+```
+
+The example handles the expected exit `1`. In your project, run `stagedatapact --diff` to review the index without changing the manifest. Unstaged edits stay outside this comparison.
+
 ## Why StageDataPact?
 
 Stage one data file and its manifest. Edit the file on disk and verification still passes. Stage the changed bytes and the same command exits `1` because the saved blob ID no longer matches.
@@ -89,6 +101,12 @@ After installation, add this step to your workflow.
   run: stagedatapact --prefix data --manifest data-index.json
 ```
 
+### Review a failed check
+
+`--diff` emits JSON from the staged manifest to the current index. `added` and `removed` list paths. `modified` reports `blob`, `mode` or both, so a permission change remains visible even when bytes match. `manifest_fields` covers metadata and file order. A rename appears as removal plus addition.
+
+For the Python API, use `ok, expected, actual = verify(root, "data", "data-index.json")`, then `diff_inventory(expected, actual)`. The detailed comparison rejects duplicate paths, out-of-prefix entries, invalid modes and malformed Git object IDs.
+
 ## Data contract
 
 | Field | Contract |
@@ -118,6 +136,7 @@ After installation, add this step to your workflow.
 |---|---|
 | `--prefix DIR` | Data directory, default `data`. |
 | `--manifest FILE` | Manifest path, default `data-index.json`. |
+| `--diff` | Explain mismatches as JSON. Mutually exclusive with `--write`. |
 | `--write` | Atomically replace the named working-tree manifest. Review it before staging. |
 | `--version` | Show the release version. |
 | `-h, --help` | List options and usage. |

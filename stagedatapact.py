@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import re
 import stat
 import subprocess
 import tempfile
@@ -55,10 +56,13 @@ def intent_to_add(root):
 
 
 def collect(root, prefix):
+    return _collect(entries(root), prefix, intent_to_add(root))
+
+
+def _collect(inventory, prefix, pending):
     prefix = rel(prefix.rstrip("/"))
     rows = []
-    pending = intent_to_add(root)
-    for path, mode, oid, stage in entries(root):
+    for path, mode, oid, stage in inventory:
         if path == prefix:
             raise ValueError("dataset prefix must be a directory: " + path)
         if not path.startswith(prefix + "/"):
@@ -87,14 +91,21 @@ def _reject_float(value):
 
 def verify(root, prefix, manifest):
     manifest = rel(manifest)
-    expected = collect(root, prefix)
+    snapshot = list(entries(root))
+    pending = intent_to_add(root)
+    expected = _collect(snapshot, prefix, pending)
     if manifest == expected["prefix"] or manifest.startswith(expected["prefix"] + "/"):
         raise ValueError("manifest must be outside prefix")
-    matches = [(mode, stage) for path, mode, _, stage in entries(root) if path == manifest]
-    if matches not in ([("100644", "0")], [("100755", "0")]):
+    matches = [(mode, oid, stage) for path, mode, oid, stage in snapshot if path == manifest]
+    if (
+        len(matches) != 1
+        or matches[0][0] not in ("100644", "100755")
+        or matches[0][2] != "0"
+        or manifest in pending
+    ):
         raise ValueError("manifest must be a regular, merged staged file")
     actual = json.loads(
-        git(root, "show", ":" + manifest),
+        git(root, "cat-file", "blob", matches[0][1]),
         object_pairs_hook=_unique_object,
         parse_float=_reject_float,
         parse_constant=_reject_float,
@@ -102,6 +113,61 @@ def verify(root, prefix, manifest):
     if not isinstance(actual, dict) or type(actual.get("version")) is not int:
         raise ValueError("invalid manifest version")
     return expected == actual, expected, actual
+
+
+def _file_index(inventory):
+    if (
+        not isinstance(inventory, dict)
+        or type(inventory.get("version")) is not int
+        or not isinstance(inventory.get("files"), list)
+        or not isinstance(inventory.get("prefix"), str)
+    ):
+        raise ValueError("manifest requires version, prefix and a file list")
+    prefix = rel(inventory["prefix"])
+    files = {}
+    for row in inventory["files"]:
+        if not isinstance(row, dict) or set(row) != {"path", "blob", "mode"}:
+            raise ValueError("file record requires path, blob and mode")
+        path = rel(row["path"])
+        if path in files or not path.startswith(prefix + "/"):
+            raise ValueError("duplicate or out-of-prefix manifest path")
+        if (
+            not isinstance(row["blob"], str)
+            or not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", row["blob"])
+            or row["mode"] not in ("100644", "100755")
+        ):
+            raise ValueError("invalid manifest blob or mode")
+        files[path] = row
+    return files
+
+
+def diff_inventory(expected, actual):
+    """Explain changes from a staged manifest (actual) to the current index (expected)."""
+    current = _file_index(expected)
+    previous = _file_index(actual)
+    common = current.keys() & previous.keys()
+    modified = []
+    for path in sorted(common):
+        fields = [
+            field for field in ("blob", "mode") if current[path][field] != previous[path][field]
+        ]
+        if fields:
+            modified.append({"path": path, "fields": fields})
+    changed = [
+        key
+        for key in sorted(actual.keys() | expected.keys())
+        if key != "files"
+        and (key not in expected or key not in actual or expected[key] != actual[key])
+    ]
+    if list(previous) != sorted(previous):
+        changed.append("files_order")
+    return {
+        "match": expected == actual,
+        "added": sorted(current.keys() - previous.keys()),
+        "removed": sorted(previous.keys() - current.keys()),
+        "modified": modified,
+        "manifest_fields": changed,
+    }
 
 
 def write_manifest(root, manifest, obj):
@@ -152,7 +218,13 @@ def main(argv=None):
     a.add_argument("--version", action="version", version="stagedatapact 0.1.0")
     a.add_argument("--prefix", default="data")
     a.add_argument("--manifest", default="data-index.json")
-    a.add_argument("--write", action="store_true")
+    mode = a.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true")
+    mode.add_argument(
+        "--diff",
+        action="store_true",
+        help="Explain added, removed and changed staged paths as JSON without writing",
+    )
     ns = a.parse_args(argv)
     try:
         root = Path(os.fsdecode(git(Path.cwd(), "rev-parse", "--show-toplevel")).rstrip("\r\n"))
@@ -162,7 +234,10 @@ def main(argv=None):
             write_manifest(root, manifest, obj)
             print("wrote staged inventory", len(obj["files"]))
             return 0
-        ok, expected, _ = verify(root, ns.prefix, manifest)
+        ok, expected, actual = verify(root, ns.prefix, manifest)
+        if ns.diff:
+            print(json.dumps(diff_inventory(expected, actual), indent=2))
+            return int(not ok)
         print(
             "PASS" if ok else "REVIEW: staged dataset or manifest differs", len(expected["files"])
         )
